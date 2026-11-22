@@ -17,6 +17,7 @@
 │   │   │   ├── CommentBuilder.php
 │   │   │   ├── MessageBuilder.php
 │   │   │   ├── PostBuilder.php
+│   │   │   ├── StickerPackBuilder.php
 │   │   │   └── UserBuilder.php
 │   │   ├── Casts
 │   │   │   ├── PostContentCast.php
@@ -27,6 +28,7 @@
 │   │   │   ├── CommentCollection.php
 │   │   │   ├── MessageCollection.php
 │   │   │   ├── PostCollection.php
+│   │   │   ├── StickerPackCollection.php
 │   │   │   └── UserCollection.php
 │   │   ├── Console
 │   │   │   └── Commands
@@ -35,6 +37,7 @@
 │   │   │       ├── PurgeDeletedAccountsAndExports.php
 │   │   │       ├── ResetFeedPreferencesCommand.php
 │   │   │       ├── ResetUserPasswordCommand.php
+│   │   │       ├── SetUserRoleCommand.php
 │   │   │       └── VerifyUserEmailCommand.php
 │   │   ├── Data
 │   │   │   ├── Admin
@@ -136,6 +139,7 @@
 │   │   │   ├── ChatType.php
 │   │   │   ├── EncryptionMode.php
 │   │   │   ├── FriendshipStatus.php
+│   │   │   ├── InviteType.php
 │   │   │   ├── PrivacyContext.php
 │   │   │   ├── PrivacyLevel.php
 │   │   │   ├── ReportTargetType.php
@@ -198,6 +202,7 @@
 │   │   │       ├── CheckIfMuted.php
 │   │   │       ├── ForceJsonResponse.php
 │   │   │       ├── InjectTokenFromCookie.php
+│   │   │       ├── RequestProfilerMiddleware.php
 │   │   │       └── UpdateLastSeen.php
 │   │   ├── Jobs
 │   │   │   ├── ExportAndDestroyUserJob.php
@@ -211,6 +216,7 @@
 │   │   │   └── ResetPasswordCodeMail.php
 │   │   ├── Models
 │   │   │   ├── AdminLog.php
+│   │   │   ├── Attachment.php
 │   │   │   ├── ChatParticipant.php
 │   │   │   ├── Chat.php
 │   │   │   ├── Comment.php
@@ -218,22 +224,20 @@
 │   │   │   ├── Friendship.php
 │   │   │   ├── Handle.php
 │   │   │   ├── Hashtag.php
+│   │   │   ├── Invite.php
 │   │   │   ├── Like.php
 │   │   │   ├── LoginHistory.php
-│   │   │   ├── MessageAttachment.php
 │   │   │   ├── Message.php
 │   │   │   ├── NotificationOverride.php
+│   │   │   ├── PersonalAccessToken.php
 │   │   │   ├── PollVote.php
-│   │   │   ├── PostAttachment.php
 │   │   │   ├── Post.php
 │   │   │   ├── ReactionConfig.php
 │   │   │   ├── Reaction.php
 │   │   │   ├── Report.php
-│   │   │   ├── SpaceInvite.php
 │   │   │   ├── SpaceMember.php
 │   │   │   ├── Space.php
 │   │   │   ├── StickerPack.php
-│   │   │   ├── TicketAttachment.php
 │   │   │   ├── TicketMessage.php
 │   │   │   ├── Ticket.php
 │   │   │   ├── UserActivity.php
@@ -280,6 +284,7 @@
 │   │   │   └── UserPolicy.php
 │   │   ├── Providers
 │   │   │   ├── AppServiceProvider.php
+│   │   │   ├── RequestProfilerServiceProvider.php
 │   │   │   └── TelescopeServiceProvider.php
 │   │   ├── Repositories
 │   │   │   ├── ActivityRepository.php
@@ -307,7 +312,6 @@
 │   │   │   │   ├── ReactionRepositoryInterface.php
 │   │   │   │   ├── ReportRepositoryInterface.php
 │   │   │   │   ├── SpaceAnalyticsRepositoryInterface.php
-│   │   │   │   ├── SpaceInviteRepositoryInterface.php
 │   │   │   │   ├── SpaceMemberRepositoryInterface.php
 │   │   │   │   ├── SpaceRepositoryInterface.php
 │   │   │   │   ├── StatsRepositoryInterface.php
@@ -328,7 +332,6 @@
 │   │   │   ├── ReactionRepository.php
 │   │   │   ├── ReportRepository.php
 │   │   │   ├── SpaceAnalyticsRepository.php
-│   │   │   ├── SpaceInviteRepository.php
 │   │   │   ├── SpaceMemberRepository.php
 │   │   │   ├── SpaceRepository.php
 │   │   │   ├── StatsRepository.php
@@ -351,6 +354,7 @@
 │   │   │   │   └── UserService.php
 │   │   │   ├── AliasService.php
 │   │   │   ├── AppealService.php
+│   │   │   ├── AttachmentService.php
 │   │   │   ├── AuthService.php
 │   │   │   ├── ChatEncryptionService.php
 │   │   │   ├── ChatRealtimeService.php
@@ -359,9 +363,13 @@
 │   │   │   ├── EmailService.php
 │   │   │   ├── FeedService.php
 │   │   │   ├── FileStorageService.php
+│   │   │   ├── FriendshipGraphService.php
 │   │   │   ├── FriendshipService.php
 │   │   │   ├── HashtagService.php
+│   │   │   ├── InviteService.php
 │   │   │   ├── LikeService.php
+│   │   │   ├── MediaProbeService.php
+│   │   │   ├── MediaProfiler.php
 │   │   │   ├── NotificationService.php
 │   │   │   ├── NotificationSettingsService.php
 │   │   │   ├── PersonalizationService.php
@@ -370,8 +378,8 @@
 │   │   │   ├── PrivacyService.php
 │   │   │   ├── ReactionService.php
 │   │   │   ├── ReportService.php
+│   │   │   ├── RequestProfiler.php
 │   │   │   ├── SpaceAnalyticsService.php
-│   │   │   ├── SpaceInviteService.php
 │   │   │   ├── SpaceService.php
 │   │   │   ├── StatsService.php
 │   │   │   ├── StickerService.php
@@ -382,6 +390,8 @@
 │   │   │   └── TipTapPresets.php
 │   │   ├── Traits
 │   │   │   ├── HasAliases.php
+│   │   │   ├── HasAttachments.php
+│   │   │   ├── HasInvites.php
 │   │   │   ├── HasLikes.php
 │   │   │   └── HasReactions.php
 │   │   └── ValueObjects
@@ -434,6 +444,7 @@
 │   │   │   ├── 0001_01_01_000000_create_users_table.php
 │   │   │   ├── 0001_01_01_000001_create_cache_table.php
 │   │   │   ├── 0001_01_01_000001_create_personal_access_tokens_table.php
+│   │   │   ├── 2025_12_13_000001_create_attachments_table.php
 │   │   │   ├── 2025_12_31_154855_create_posts_table.php
 │   │   │   ├── 2026_01_08_105831_create_friendships_table.php
 │   │   │   ├── 2026_02_02_124421_create_comments_table.php
@@ -441,7 +452,6 @@
 │   │   │   ├── 2026_02_25_161237_create_login_histories_table.php
 │   │   │   ├── 2026_03_02_132208_create_notifications_table.php
 │   │   │   ├── 2026_03_02_135257_create_jobs_table.php
-│   │   │   ├── 2026_03_04_084926_create_post_attachments.php
 │   │   │   ├── 2026_03_06_164406_create_reports_table.php
 │   │   │   ├── 2026_03_07_000001_create_chats_table.php
 │   │   │   ├── 2026_03_07_000002_create_messages_table.php
@@ -456,7 +466,6 @@
 │   │   │   ├── 2026_04_03_155806_create_user_privacy_exceptions_table.php
 │   │   │   ├── 2026_04_12_131649_create_tickets_table.php
 │   │   │   ├── 2026_04_12_131917_create_ticket_messages_table.php
-│   │   │   ├── 2026_04_12_131918_create_ticket_attachments_table.php
 │   │   │   ├── 2026_04_16_075553_create_failed_jobs_table.php
 │   │   │   ├── 2026_05_24_144904_create_handles_table.php
 │   │   │   ├── 2026_06_02_121158_create_reactions_table.php
@@ -466,18 +475,13 @@
 │   │   │   ├── 2026_06_13_180002_create_user_warnings_table.php
 │   │   │   ├── 2026_06_28_142003_create_spaces_tables.php
 │   │   │   ├── 2026_06_28_142046_create_space_members_tables.php
-│   │   │   ├── 2026_08_10_114602_add_ban_details_to_users_table.php
 │   │   │   ├── 2026_08_11_155626_create_hashtags_table.php
 │   │   │   ├── 2026_08_12_085128_create_user_feed_preferences_table.php
-│   │   │   ├── 2026_08_26_084248_add_new_features_to_spaces_table.php
-│   │   │   ├── 2026_08_26_093841_create_space_invites_table.php
-│   │   │   ├── 2026_08_27_143845_add_flags_to_post_attachments_table.php
-│   │   │   ├── 2026_09_16_145054_add_is_pinned_to_posts_table.php
-│   │   │   ├── 2026_11_09_141217_add_verification_fields_to_users_table.php
-│   │   │   ├── 2026_11_15_150311_add_is_shadow_banned_to_users_table.php
-│   │   │   └── 2026_11_15_205213_add_deletion_tracking_to_users_table.php
+│   │   │   └── 2026_08_26_093841_create_invites_table.php
 │   │   ├── patches
-│   │   │   └── migrate_polymorphic_types.php
+│   │   │   ├── migrate_attachments_to_polymorphic.php
+│   │   │   ├── migrate_polymorphic_types.php
+│   │   │   └── replace_space_invites_with_invites.php
 │   │   └── seeders
 │   │       ├── DatabaseSeeder.php
 │   │       └── UserSeeder.php
@@ -523,6 +527,7 @@
 │       │   ├── CommentApiTest.php
 │       │   ├── CustomStickerApiTest.php
 │       │   ├── DeletedUserApiTest.php
+│       │   ├── FileUploadsAuditTest.php
 │       │   ├── FriendshipApiTest.php
 │       │   ├── GlobalIdentifierFeatureTest.php
 │       │   ├── InteractionApiTest.php
@@ -544,8 +549,10 @@
 │       │   └── UserApiTest.php
 │       ├── TestCase.php
 │       └── Unit
+│           ├── AttachmentSystemTest.php
 │           ├── ChatEncryptionTest.php
 │           ├── ExportAndDestroyUserJobTest.php
+│           ├── InviteServiceTest.php
 │           └── TipTapContentTest.php
 ├── tetrone-frontend
 │   ├── Dockerfile
@@ -725,7 +732,8 @@
 │   │   │   │   ├── MediaEditorModal.jsx
 │   │   │   │   ├── Notification.jsx
 │   │   │   │   ├── Notify.jsx
-│   │   │   │   └── RichText.jsx
+│   │   │   │   ├── RichText.jsx
+│   │   │   │   └── UserMiniCard.jsx
 │   │   │   ├── editor
 │   │   │   │   ├── Composer.jsx
 │   │   │   │   ├── extensions
@@ -774,6 +782,8 @@
 │   │   │   │   ├── DeleteAccountModal.jsx
 │   │   │   │   ├── EditPostModal.jsx
 │   │   │   │   ├── FeedSettingsModal.jsx
+│   │   │   │   ├── MediaDebugModal.jsx
+│   │   │   │   ├── MediaUploadSetupModal.jsx
 │   │   │   │   ├── Modal.jsx
 │   │   │   │   ├── OnlineUsersModal.jsx
 │   │   │   │   ├── PhotoModal.jsx
@@ -783,6 +793,7 @@
 │   │   │   │   ├── PromptModal.jsx
 │   │   │   │   ├── ReportModal.jsx
 │   │   │   │   ├── ReportResultModal.jsx
+│   │   │   │   ├── RequestProfilerDrawer.jsx
 │   │   │   │   └── ShareToChatModal.jsx
 │   │   │   ├── notification
 │   │   │   │   ├── NotificationListAvatar.jsx
@@ -809,6 +820,7 @@
 │   │   │   │   │   ├── usePostForm.js
 │   │   │   │   │   ├── usePostMedia.js
 │   │   │   │   │   └── useUserWall.js
+│   │   │   │   ├── PostAttachmentsDebugList.jsx
 │   │   │   │   ├── PostFooter.jsx
 │   │   │   │   ├── PostHeader.jsx
 │   │   │   │   ├── PostItem.jsx
@@ -859,6 +871,7 @@
 │   │   │   │   ├── SpaceListItem.jsx
 │   │   │   │   ├── SpaceMembersMini.jsx
 │   │   │   │   ├── SpaceMembersTab.jsx
+│   │   │   │   ├── SpaceMobileHeader.jsx
 │   │   │   │   ├── SpaceRightSidebar.jsx
 │   │   │   │   ├── SpaceRulesTab.jsx
 │   │   │   │   ├── SpaceSettingsTab.jsx
@@ -896,6 +909,7 @@
 │   │   │       ├── ImagePreviewModal.jsx
 │   │   │       ├── InfoBox.jsx
 │   │   │       ├── Input.jsx
+│   │   │       ├── MediaAttachmentDebugBar.jsx
 │   │   │       ├── PasswordStrengthBar.jsx
 │   │   │       ├── Radio.jsx
 │   │   │       ├── RangeSlider.jsx
@@ -924,8 +938,7 @@
 │   │   │   ├── useIsMobile.js
 │   │   │   ├── useNotificationConfig.js
 │   │   │   ├── usePageTitle.js
-│   │   │   ├── useScreenTime.js
-│   │   │   └── useVideoPlayerConfig.js
+│   │   │   └── useScreenTime.js
 │   │   ├── i18n.js
 │   │   ├── locales
 │   │   │   └── uk.json
@@ -992,6 +1005,7 @@
 │   │       ├── audioManager.js
 │   │       ├── avatar.js
 │   │       ├── confetti.js
+│   │       ├── debug.js
 │   │       ├── editorHelpers.js
 │   │       ├── fileTypes.js
 │   │       ├── randomRGB.js
@@ -1027,4 +1041,4 @@
     │       └── logger.ts
     └── tsconfig.json
 
-147 directories, 881 files
+147 directories, 895 files
