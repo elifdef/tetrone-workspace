@@ -32,6 +32,7 @@
 │   │   │   └── UserCollection.php
 │   │   ├── Console
 │   │   │   └── Commands
+│   │   │       ├── BanUserCommand.php
 │   │   │       ├── ClearAllSessionsCommand.php
 │   │   │       ├── PublishScheduledPosts.php
 │   │   │       ├── PurgeDeletedAccountsAndExports.php
@@ -78,8 +79,6 @@
 │   │   │   │   ├── NotificationOverrideData.php
 │   │   │   │   ├── NotificationSettingData.php
 │   │   │   │   └── NotificationSettingsBulkData.php
-│   │   │   ├── Personalization
-│   │   │   │   └── PersonalizationUpdateData.php
 │   │   │   ├── Poll
 │   │   │   │   ├── PollData.php
 │   │   │   │   └── PollVoteData.php
@@ -99,7 +98,8 @@
 │   │   │   ├── Report
 │   │   │   │   └── ReportSubmitData.php
 │   │   │   ├── Settings
-│   │   │   │   └── FeedPreferenceUpdateData.php
+│   │   │   │   ├── FeedPreferenceUpdateData.php
+│   │   │   │   └── PersonalizationUpdateData.php
 │   │   │   ├── Space
 │   │   │   │   ├── ChangeRoleData.php
 │   │   │   │   ├── SpaceCreateData.php
@@ -128,6 +128,7 @@
 │   │   │       ├── AccountDeleteData.php
 │   │   │       ├── UpdateEmailData.php
 │   │   │       ├── UpdatePasswordData.php
+│   │   │       ├── UpdatePatternData.php
 │   │   │       ├── UserData.php
 │   │   │       ├── UserListFilterData.php
 │   │   │       └── UserProfileUpdateData.php
@@ -244,6 +245,7 @@
 │   │   │   ├── UserFeedPreference.php
 │   │   │   ├── User.php
 │   │   │   ├── UserPrivacyException.php
+│   │   │   ├── UserTrustedDevice.php
 │   │   │   └── UserWarning.php
 │   │   ├── Notifications
 │   │   │   ├── BaseMicroserviceNotification.php
@@ -340,6 +342,7 @@
 │   │   │   └── UserRepository.php
 │   │   ├── Rules
 │   │   │   ├── AllowedTipTapContentRule.php
+│   │   │   ├── PatternSequence.php
 │   │   │   ├── SafeUploadedFile.php
 │   │   │   └── Username.php
 │   │   ├── Services
@@ -477,7 +480,10 @@
 │   │   │   ├── 2026_06_28_142046_create_space_members_tables.php
 │   │   │   ├── 2026_08_11_155626_create_hashtags_table.php
 │   │   │   ├── 2026_08_12_085128_create_user_feed_preferences_table.php
-│   │   │   └── 2026_08_26_093841_create_invites_table.php
+│   │   │   ├── 2026_08_26_093841_create_invites_table.php
+│   │   │   ├── 2026_11_25_000001_add_birth_date_changed_at_to_users_table.php
+│   │   │   ├── 2026_11_25_000002_add_pattern_auth_to_users_table.php
+│   │   │   └── 2026_11_25_000003_create_user_trusted_devices_table.php
 │   │   ├── patches
 │   │   │   ├── migrate_attachments_to_polymorphic.php
 │   │   │   ├── migrate_polymorphic_types.php
@@ -532,12 +538,14 @@
 │       │   ├── GlobalIdentifierFeatureTest.php
 │       │   ├── InteractionApiTest.php
 │       │   ├── NotificationTest.php
+│       │   ├── PatternAuthSecurityTest.php
 │       │   ├── PersonalizationApiTest.php
 │       │   ├── PostApiTest.php
 │       │   ├── PostReactionConfigTest.php
 │       │   ├── PrivacyApiTest.php
 │       │   ├── ReportApiTest.php
 │       │   ├── RolePermissionsApiTest.php
+│       │   ├── SettingsPartialAndBirthdayTest.php
 │       │   ├── ShadowBanTest.php
 │       │   ├── SpaceApiTest.php
 │       │   ├── SpaceInviteApiTest.php
@@ -602,8 +610,29 @@
 │   │       └── red_moon_desert.jpg
 │   ├── src
 │   │   ├── api
-│   │   │   └── client.js
-│   │   ├── App.jsx
+│   │   │   └── client.ts
+│   │   ├── app
+│   │   │   ├── App.tsx
+│   │   │   ├── main.tsx
+│   │   │   ├── providers
+│   │   │   │   ├── AppProviders.tsx
+│   │   │   │   ├── audio-context.ts
+│   │   │   │   ├── AudioProvider.tsx
+│   │   │   │   ├── auth-context.ts
+│   │   │   │   ├── AuthProvider.tsx
+│   │   │   │   ├── chat-context.ts
+│   │   │   │   ├── ChatProvider.tsx
+│   │   │   │   ├── modal-context.ts
+│   │   │   │   ├── ModalProvider.tsx
+│   │   │   │   ├── notification-context.ts
+│   │   │   │   ├── NotificationProvider.tsx
+│   │   │   │   ├── socket-context.ts
+│   │   │   │   ├── SocketProvider.tsx
+│   │   │   │   ├── theme-context.ts
+│   │   │   │   └── ThemeProvider.tsx
+│   │   │   └── routes
+│   │   │       ├── AppRoutes.tsx
+│   │   │       └── Guards.tsx
 │   │   ├── assets
 │   │   │   ├── error.svg
 │   │   │   ├── icons
@@ -620,13 +649,6 @@
 │   │   │   ├── success.svg
 │   │   │   └── warning.svg
 │   │   ├── components
-│   │   │   ├── activity
-│   │   │   │   ├── ActivityCommentItem.jsx
-│   │   │   │   ├── LikedPostsTab.jsx
-│   │   │   │   ├── MyCommentsTab.jsx
-│   │   │   │   ├── MyRepostsTab.jsx
-│   │   │   │   ├── ScreenTimeTab.jsx
-│   │   │   │   └── VotedPollsTab.jsx
 │   │   │   ├── admin
 │   │   │   │   ├── AdminAppeals.jsx
 │   │   │   │   ├── AdminDashboard.jsx
@@ -636,69 +658,6 @@
 │   │   │   │   ├── PostsManager.jsx
 │   │   │   │   ├── StaffLogs.jsx
 │   │   │   │   └── UsersManager.jsx
-│   │   │   ├── auth
-│   │   │   │   ├── BannedScreen.jsx
-│   │   │   │   ├── ForgotPasswordForm.jsx
-│   │   │   │   ├── hooks
-│   │   │   │   │   ├── useLoginForm.js
-│   │   │   │   │   └── useRegisterForm.js
-│   │   │   │   ├── LoginForm.jsx
-│   │   │   │   └── RegisterForm.jsx
-│   │   │   ├── chat
-│   │   │   │   ├── ChatComposer.jsx
-│   │   │   │   ├── ChatInfoModal.jsx
-│   │   │   │   ├── ChatLayout.jsx
-│   │   │   │   ├── ChatModals.jsx
-│   │   │   │   ├── ChatTabs.jsx
-│   │   │   │   ├── ChatWindow.jsx
-│   │   │   │   ├── components
-│   │   │   │   │   ├── common
-│   │   │   │   │   │   └── ChatTitle.jsx
-│   │   │   │   │   ├── composer
-│   │   │   │   │   │   ├── AttachMenuDropdown.jsx
-│   │   │   │   │   │   ├── ComposerAttachmentsPreview.jsx
-│   │   │   │   │   │   ├── ComposerReplyEditBanner.jsx
-│   │   │   │   │   │   └── GraffitiModal.jsx
-│   │   │   │   │   ├── message
-│   │   │   │   │   │   ├── ForwardedMessageBundle.jsx
-│   │   │   │   │   │   ├── MessageContent.jsx
-│   │   │   │   │   │   └── NestedForwardChain.jsx
-│   │   │   │   │   ├── modals
-│   │   │   │   │   │   ├── CreateChatModal.jsx
-│   │   │   │   │   │   ├── info
-│   │   │   │   │   │   │   ├── ChatMediaGrid.jsx
-│   │   │   │   │   │   │   ├── ChatSharedList.jsx
-│   │   │   │   │   │   │   ├── GroupInfoSection.jsx
-│   │   │   │   │   │   │   └── PrivateChatInfoSection.jsx
-│   │   │   │   │   │   ├── JumpToDateModal.jsx
-│   │   │   │   │   │   └── ReportMessageModal.jsx
-│   │   │   │   │   ├── sidebar
-│   │   │   │   │   │   ├── ConversationContextMenu.jsx
-│   │   │   │   │   │   └── ConversationItem.jsx
-│   │   │   │   │   └── window
-│   │   │   │   │       ├── ChatSearchBar.jsx
-│   │   │   │   │       ├── ChatWindowHeader.jsx
-│   │   │   │   │       └── PinnedMessageBanner.jsx
-│   │   │   │   ├── ConversationList.jsx
-│   │   │   │   ├── hooks
-│   │   │   │   │   ├── useChatDrafts.js
-│   │   │   │   │   ├── useChatListActions.js
-│   │   │   │   │   ├── useChatPage.js
-│   │   │   │   │   ├── useChatSocket.js
-│   │   │   │   │   ├── useGroupActions.js
-│   │   │   │   │   ├── useLocalMessageSearch.js
-│   │   │   │   │   └── useMessageActions.js
-│   │   │   │   ├── MessageActions.jsx
-│   │   │   │   ├── MessageAttachmentsList.jsx
-│   │   │   │   ├── MessageItem.jsx
-│   │   │   │   ├── MessageReplyQuote.jsx
-│   │   │   │   ├── MessageShareableCard.jsx
-│   │   │   │   ├── MessageStatusTicks.jsx
-│   │   │   │   └── utils
-│   │   │   │       ├── chatBadges.js
-│   │   │   │       ├── chatHelpers.js
-│   │   │   │       ├── messageGrouper.js
-│   │   │   │       └── messageParser.js
 │   │   │   ├── comments
 │   │   │   │   ├── CommentForm.jsx
 │   │   │   │   ├── CommentItem.jsx
@@ -709,8 +668,9 @@
 │   │   │   │       └── useComments.js
 │   │   │   ├── common
 │   │   │   │   ├── ChatScrollContainer.jsx
+│   │   │   │   ├── ClassicToastBox.tsx
 │   │   │   │   ├── CookieBanner.jsx
-│   │   │   │   ├── InfiniteScrollList.jsx
+│   │   │   │   ├── InfiniteScrollList.tsx
 │   │   │   │   ├── MediaEditor
 │   │   │   │   │   ├── constants.js
 │   │   │   │   │   ├── EditorUI.jsx
@@ -730,30 +690,34 @@
 │   │   │   │   │   │   └── useTransform.jsx
 │   │   │   │   │   └── useMediaEditor.js
 │   │   │   │   ├── MediaEditorModal.jsx
-│   │   │   │   ├── Notification.jsx
-│   │   │   │   ├── Notify.jsx
-│   │   │   │   ├── RichText.jsx
-│   │   │   │   └── UserMiniCard.jsx
+│   │   │   │   ├── Notification.tsx
+│   │   │   │   ├── Notify.tsx
+│   │   │   │   ├── RichText.test.tsx
+│   │   │   │   ├── RichText.tsx
+│   │   │   │   └── UserMiniCard.tsx
 │   │   │   ├── editor
-│   │   │   │   ├── Composer.jsx
+│   │   │   │   ├── Composer.tsx
 │   │   │   │   ├── extensions
-│   │   │   │   │   ├── CustomStickerNode.js
-│   │   │   │   │   ├── extensions.js
-│   │   │   │   │   └── UniqueId.js
-│   │   │   │   ├── FloatingFormatMenu.jsx
+│   │   │   │   │   ├── CustomStickerNode.ts
+│   │   │   │   │   ├── extensions.ts
+│   │   │   │   │   └── UniqueId.ts
+│   │   │   │   ├── FloatingFormatMenu.tsx
 │   │   │   │   ├── hooks
-│   │   │   │   │   ├── useEditorExtensions.js
-│   │   │   │   │   └── useOnClickOutside.js
-│   │   │   │   ├── IdentitySwitcher.jsx
-│   │   │   │   ├── MentionList.jsx
-│   │   │   │   ├── PublishButton.jsx
-│   │   │   │   ├── SmartEditor.jsx
-│   │   │   │   ├── StickerPicker.jsx
-│   │   │   │   ├── StickerTooltip.jsx
-│   │   │   │   ├── SuggestionList.jsx
+│   │   │   │   │   ├── useEditorExtensions.ts
+│   │   │   │   │   └── useOnClickOutside.ts
+│   │   │   │   ├── IdentitySwitcher.tsx
+│   │   │   │   ├── MentionList.tsx
+│   │   │   │   ├── presets.test.ts
+│   │   │   │   ├── presets.ts
+│   │   │   │   ├── PublishButton.tsx
+│   │   │   │   ├── SmartEditor.test.tsx
+│   │   │   │   ├── SmartEditor.tsx
+│   │   │   │   ├── StickerPicker.tsx
+│   │   │   │   ├── StickerTooltip.tsx
+│   │   │   │   ├── SuggestionList.tsx
 │   │   │   │   └── suggestions
-│   │   │   │       ├── mentionSuggestion.js
-│   │   │   │       └── StickerSuggestion.js
+│   │   │   │       ├── mentionSuggestion.ts
+│   │   │   │       └── StickerSuggestion.ts
 │   │   │   ├── friends
 │   │   │   │   ├── FriendCard.jsx
 │   │   │   │   └── hooks
@@ -777,24 +741,20 @@
 │   │   │   │   └── RightSidebar.jsx
 │   │   │   ├── modals
 │   │   │   │   ├── ChangeRoleModal.jsx
-│   │   │   │   ├── ConfirmModal.jsx
-│   │   │   │   ├── CreateSpaceModal.jsx
-│   │   │   │   ├── DeleteAccountModal.jsx
+│   │   │   │   ├── ConfirmModal.tsx
 │   │   │   │   ├── EditPostModal.jsx
 │   │   │   │   ├── FeedSettingsModal.jsx
 │   │   │   │   ├── MediaDebugModal.jsx
 │   │   │   │   ├── MediaUploadSetupModal.jsx
-│   │   │   │   ├── Modal.jsx
+│   │   │   │   ├── Modal.tsx
 │   │   │   │   ├── OnlineUsersModal.jsx
 │   │   │   │   ├── PhotoModal.jsx
 │   │   │   │   ├── PollCreatorModal.jsx
 │   │   │   │   ├── PollVotersModal.jsx
-│   │   │   │   ├── PrivacyExceptionsModal.jsx
-│   │   │   │   ├── PromptModal.jsx
+│   │   │   │   ├── PromptModal.tsx
 │   │   │   │   ├── ReportModal.jsx
 │   │   │   │   ├── ReportResultModal.jsx
-│   │   │   │   ├── RequestProfilerDrawer.jsx
-│   │   │   │   └── ShareToChatModal.jsx
+│   │   │   │   └── RequestProfilerDrawer.jsx
 │   │   │   ├── notification
 │   │   │   │   ├── NotificationListAvatar.jsx
 │   │   │   │   └── NotificationListItem.jsx
@@ -846,38 +806,6 @@
 │   │   │   │   ├── UserProfileCard.jsx
 │   │   │   │   └── utils
 │   │   │   │       └── getRoleTitle.jsx
-│   │   │   ├── settings
-│   │   │   │   ├── AddAliasForm.jsx
-│   │   │   │   ├── CountrySelect.jsx
-│   │   │   │   ├── DangerZone.jsx
-│   │   │   │   ├── EmailChangeForm.jsx
-│   │   │   │   ├── GenderSelect.jsx
-│   │   │   │   ├── hooks
-│   │   │   │   │   ├── useProfileSettings.js
-│   │   │   │   │   └── useSecuritySettings.js
-│   │   │   │   ├── ImageDropzone.jsx
-│   │   │   │   ├── ManageUsernamesModal.jsx
-│   │   │   │   ├── NotificationSettings.jsx
-│   │   │   │   ├── PasswordChangeForm.jsx
-│   │   │   │   ├── PersonalizationSettings.jsx
-│   │   │   │   ├── PrivacySettings.jsx
-│   │   │   │   ├── ProfileSettings.jsx
-│   │   │   │   ├── SecuritySettings.jsx
-│   │   │   │   ├── SessionsSettings.jsx
-│   │   │   │   └── UsernameManager.jsx
-│   │   │   ├── spaces
-│   │   │   │   ├── SpaceHeaderInfo.jsx
-│   │   │   │   ├── SpaceInvitesTab.jsx
-│   │   │   │   ├── SpaceListItem.jsx
-│   │   │   │   ├── SpaceMembersMini.jsx
-│   │   │   │   ├── SpaceMembersTab.jsx
-│   │   │   │   ├── SpaceMobileHeader.jsx
-│   │   │   │   ├── SpaceRightSidebar.jsx
-│   │   │   │   ├── SpaceRulesTab.jsx
-│   │   │   │   ├── SpaceSettingsTab.jsx
-│   │   │   │   ├── SpaceStatsTab.jsx
-│   │   │   │   ├── SpaceWall.jsx
-│   │   │   │   └── SpaceWallTab.jsx
 │   │   │   ├── stickers
 │   │   │   │   ├── CatalogTab.jsx
 │   │   │   │   ├── CreateStickerPackModal.jsx
@@ -898,124 +826,271 @@
 │   │   │   │       └── TicketMessageBubble.jsx
 │   │   │   └── ui
 │   │   │       ├── AudioTrack.jsx
-│   │   │       ├── Avatar.jsx
+│   │   │       ├── Avatar.tsx
 │   │   │       ├── Button.jsx
-│   │   │       ├── Checkbox.jsx
-│   │   │       ├── CustomSelect.jsx
-│   │   │       ├── DateInput.jsx
-│   │   │       ├── ErrorState.jsx
+│   │   │       ├── Checkbox.tsx
+│   │   │       ├── CustomSelect.tsx
+│   │   │       ├── DateInput.tsx
+│   │   │       ├── ErrorState.tsx
 │   │   │       ├── FileTypeIcon.jsx
 │   │   │       ├── Icons.jsx
+│   │   │       ├── ImageDropzone.tsx
 │   │   │       ├── ImagePreviewModal.jsx
 │   │   │       ├── InfoBox.jsx
-│   │   │       ├── Input.jsx
+│   │   │       ├── Input.tsx
 │   │   │       ├── MediaAttachmentDebugBar.jsx
 │   │   │       ├── PasswordStrengthBar.jsx
 │   │   │       ├── Radio.jsx
 │   │   │       ├── RangeSlider.jsx
-│   │   │       ├── Tabs.jsx
+│   │   │       ├── Tabs.tsx
 │   │   │       ├── Textarea.jsx
 │   │   │       ├── UserDisplayName.jsx
 │   │   │       ├── VerifiedBadge.jsx
 │   │   │       ├── VideoPlayer.css
-│   │   │       └── VideoPlayer.jsx
-│   │   ├── config.js
+│   │   │       └── VideoPlayer.tsx
+│   │   ├── config.ts
 │   │   ├── context
-│   │   │   ├── AudioContext.jsx
-│   │   │   ├── AuthContext.jsx
-│   │   │   ├── ChatContext.jsx
-│   │   │   ├── ModalContext.jsx
-│   │   │   ├── NotificationContext.jsx
-│   │   │   ├── SocketContext.jsx
-│   │   │   ├── SpaceContext.jsx
-│   │   │   └── ThemeContext.jsx
+│   │   │   ├── AudioContext.ts
+│   │   │   ├── AuthContext.ts
+│   │   │   ├── ChatContext.ts
+│   │   │   ├── ModalContext.ts
+│   │   │   ├── NotificationContext.ts
+│   │   │   ├── SocketContext.ts
+│   │   │   ├── space-context.ts
+│   │   │   ├── SpaceContext.tsx
+│   │   │   └── ThemeContext.ts
+│   │   ├── features
+│   │   │   ├── activity
+│   │   │   │   ├── components
+│   │   │   │   │   ├── ActivityCommentItem.tsx
+│   │   │   │   │   ├── LikedPostsTab.tsx
+│   │   │   │   │   ├── MyCommentsTab.tsx
+│   │   │   │   │   ├── MyRepostsTab.tsx
+│   │   │   │   │   ├── ScreenTimeTab.tsx
+│   │   │   │   │   └── VotedPollsTab.tsx
+│   │   │   │   └── __tests__
+│   │   │   │       └── ActivityModule.test.tsx
+│   │   │   ├── auth
+│   │   │   │   ├── components
+│   │   │   │   │   ├── BannedScreen.tsx
+│   │   │   │   │   ├── ForgotPasswordForm.tsx
+│   │   │   │   │   ├── LoginForm.tsx
+│   │   │   │   │   ├── PatternAuthModal.tsx
+│   │   │   │   │   ├── PatternGrid.tsx
+│   │   │   │   │   └── RegisterForm.tsx
+│   │   │   │   ├── hooks
+│   │   │   │   │   ├── useLoginForm.ts
+│   │   │   │   │   └── useRegisterForm.ts
+│   │   │   │   └── __tests__
+│   │   │   │       ├── AuthFlow.test.tsx
+│   │   │   │       └── ForgotPasswordAndBanned.test.tsx
+│   │   │   ├── chat
+│   │   │   │   ├── components
+│   │   │   │   │   ├── ChatComposer.tsx
+│   │   │   │   │   ├── ChatInfoModal.tsx
+│   │   │   │   │   ├── ChatLayout.tsx
+│   │   │   │   │   ├── ChatModals.tsx
+│   │   │   │   │   ├── ChatTabs.tsx
+│   │   │   │   │   ├── ChatWindow.tsx
+│   │   │   │   │   ├── common
+│   │   │   │   │   │   └── ChatTitle.tsx
+│   │   │   │   │   ├── composer
+│   │   │   │   │   │   ├── AttachMenuDropdown.tsx
+│   │   │   │   │   │   ├── ComposerAttachmentsPreview.tsx
+│   │   │   │   │   │   ├── ComposerReplyEditBanner.tsx
+│   │   │   │   │   │   └── GraffitiModal.tsx
+│   │   │   │   │   ├── ConversationList.tsx
+│   │   │   │   │   ├── hooks
+│   │   │   │   │   │   ├── useChatDrafts.ts
+│   │   │   │   │   │   ├── useChatListActions.ts
+│   │   │   │   │   │   ├── useChatPage.ts
+│   │   │   │   │   │   ├── useChatSocket.ts
+│   │   │   │   │   │   ├── useGroupActions.ts
+│   │   │   │   │   │   ├── useLocalMessageSearch.ts
+│   │   │   │   │   │   └── useMessageActions.ts
+│   │   │   │   │   ├── message
+│   │   │   │   │   │   ├── ForwardedMessageBundle.tsx
+│   │   │   │   │   │   ├── MessageContent.tsx
+│   │   │   │   │   │   └── NestedForwardChain.tsx
+│   │   │   │   │   ├── MessageActions.tsx
+│   │   │   │   │   ├── MessageAttachmentsList.tsx
+│   │   │   │   │   ├── MessageItem.tsx
+│   │   │   │   │   ├── MessageReplyQuote.tsx
+│   │   │   │   │   ├── MessageShareableCard.tsx
+│   │   │   │   │   ├── MessageStatusTicks.tsx
+│   │   │   │   │   ├── modals
+│   │   │   │   │   │   ├── CreateChatModal.tsx
+│   │   │   │   │   │   ├── info
+│   │   │   │   │   │   │   ├── ChatMediaGrid.tsx
+│   │   │   │   │   │   │   ├── ChatSharedList.tsx
+│   │   │   │   │   │   │   ├── GroupInfoSection.tsx
+│   │   │   │   │   │   │   └── PrivateChatInfoSection.tsx
+│   │   │   │   │   │   ├── JumpToDateModal.tsx
+│   │   │   │   │   │   ├── ReportMessageModal.tsx
+│   │   │   │   │   │   └── ShareToChatModal.tsx
+│   │   │   │   │   ├── sidebar
+│   │   │   │   │   │   ├── ConversationContextMenu.tsx
+│   │   │   │   │   │   └── ConversationItem.tsx
+│   │   │   │   │   ├── utils
+│   │   │   │   │   │   ├── chatBadges.ts
+│   │   │   │   │   │   ├── chatHelpers.ts
+│   │   │   │   │   │   ├── chatMediaExtractor.ts
+│   │   │   │   │   │   ├── messageGrouper.ts
+│   │   │   │   │   │   └── messageParser.ts
+│   │   │   │   │   └── window
+│   │   │   │   │       ├── ChatSearchBar.tsx
+│   │   │   │   │       ├── ChatWindowHeader.tsx
+│   │   │   │   │       └── PinnedMessageBanner.tsx
+│   │   │   │   └── __tests__
+│   │   │   │       ├── ChatHooksAndUtils.test.ts
+│   │   │   │       └── GroupInfoSection.test.tsx
+│   │   │   ├── settings
+│   │   │   │   ├── components
+│   │   │   │   │   ├── AddAliasForm.tsx
+│   │   │   │   │   ├── CountrySelect.tsx
+│   │   │   │   │   ├── DangerZone.tsx
+│   │   │   │   │   ├── EmailChangeForm.tsx
+│   │   │   │   │   ├── GenderSelect.tsx
+│   │   │   │   │   ├── modals
+│   │   │   │   │   │   ├── DeleteAccountModal.tsx
+│   │   │   │   │   │   ├── ManageUsernamesModal.tsx
+│   │   │   │   │   │   └── PrivacyExceptionsModal.tsx
+│   │   │   │   │   ├── NotificationSettings.tsx
+│   │   │   │   │   ├── PasswordChangeForm.tsx
+│   │   │   │   │   ├── PatternSecuritySection.tsx
+│   │   │   │   │   ├── PersonalizationSettings.tsx
+│   │   │   │   │   ├── PrivacySettings.tsx
+│   │   │   │   │   ├── ProfileSettings.tsx
+│   │   │   │   │   ├── SecuritySettings.tsx
+│   │   │   │   │   ├── SessionsSettings.tsx
+│   │   │   │   │   └── UsernameManager.tsx
+│   │   │   │   ├── hooks
+│   │   │   │   │   ├── useProfileSettings.ts
+│   │   │   │   │   └── useSecuritySettings.ts
+│   │   │   │   ├── __tests__
+│   │   │   │   │   └── SettingsModule.test.tsx
+│   │   │   │   └── types
+│   │   │   │       └── settings.ts
+│   │   │   └── space
+│   │   │       ├── components
+│   │   │       │   ├── CreateSpaceModal.tsx
+│   │   │       │   ├── SpaceHeaderInfo.tsx
+│   │   │       │   ├── SpaceInvitesTab.tsx
+│   │   │       │   ├── SpaceListItem.tsx
+│   │   │       │   ├── SpaceMembersMini.tsx
+│   │   │       │   ├── SpaceMembersTab.tsx
+│   │   │       │   ├── SpaceMobileHeader.tsx
+│   │   │       │   ├── SpaceRightSidebar.tsx
+│   │   │       │   ├── SpaceRulesTab.tsx
+│   │   │       │   ├── SpaceSettingsTab.tsx
+│   │   │       │   ├── SpaceStatsTab.tsx
+│   │   │       │   ├── SpaceWallTab.tsx
+│   │   │       │   └── SpaceWall.tsx
+│   │   │       └── __tests__
+│   │   │           └── SpacesModule.test.tsx
 │   │   ├── hooks
-│   │   │   ├── useDateFormatter.js
-│   │   │   ├── useEmailVerification.js
-│   │   │   ├── useGender.js
-│   │   │   ├── useImageEditor.js
-│   │   │   ├── useIntersectionObserver.js
-│   │   │   ├── useIsMobile.js
-│   │   │   ├── useNotificationConfig.js
-│   │   │   ├── usePageTitle.js
-│   │   │   └── useScreenTime.js
-│   │   ├── i18n.js
+│   │   │   ├── useDateFormatter.ts
+│   │   │   ├── useEmailVerification.ts
+│   │   │   ├── useGender.ts
+│   │   │   ├── useImageEditor.ts
+│   │   │   ├── useIntersectionObserver.ts
+│   │   │   ├── useIsMobile.ts
+│   │   │   ├── useNotificationConfig.ts
+│   │   │   ├── usePageTitle.ts
+│   │   │   └── useScreenTime.ts
+│   │   ├── i18n.ts
 │   │   ├── locales
 │   │   │   └── uk.json
-│   │   ├── main.jsx
 │   │   ├── pages
 │   │   │   ├── AboutPage.jsx
-│   │   │   ├── ActivityPage.jsx
+│   │   │   ├── ActivityPage.tsx
 │   │   │   ├── AdminPage.jsx
-│   │   │   ├── ChatPage.jsx
+│   │   │   ├── ChatPage.tsx
 │   │   │   ├── EntityResolverPage.jsx
 │   │   │   ├── FeedPage.jsx
-│   │   │   ├── ForgotPasswordPage.jsx
+│   │   │   ├── ForgotPasswordPage.tsx
 │   │   │   ├── FriendsPage.jsx
 │   │   │   ├── IndexPage.jsx
-│   │   │   ├── LoginPage.jsx
+│   │   │   ├── LoginPage.tsx
 │   │   │   ├── ModerationPage.jsx
 │   │   │   ├── NotFoundPage.jsx
 │   │   │   ├── NotificationsPage.jsx
 │   │   │   ├── PostPage.jsx
 │   │   │   ├── ProfilePage.jsx
-│   │   │   ├── RegisterPage.jsx
+│   │   │   ├── RegisterPage.tsx
 │   │   │   ├── RulesPage.jsx
-│   │   │   ├── SettingsPage.jsx
-│   │   │   ├── SetupProfilePage.jsx
-│   │   │   ├── SpacePage.jsx
-│   │   │   ├── SpacesPage.jsx
+│   │   │   ├── SettingsPage.tsx
+│   │   │   ├── SetupProfilePage.tsx
+│   │   │   ├── SpacePage.tsx
+│   │   │   ├── SpacesPage.tsx
 │   │   │   ├── StickerShopPage.jsx
 │   │   │   ├── SupportPage.jsx
 │   │   │   └── SupportPanelPage.jsx
-│   │   ├── routes
-│   │   │   ├── AppRoutes.jsx
-│   │   │   └── Guards.jsx
 │   │   ├── services
-│   │   │   ├── activity.service.js
-│   │   │   ├── admin.service.js
-│   │   │   ├── alias.service.js
-│   │   │   ├── appeal.service.js
-│   │   │   ├── auth.service.js
-│   │   │   ├── chat.service.js
-│   │   │   ├── comment.service.js
-│   │   │   ├── entity.service.js
-│   │   │   ├── feed.service.js
-│   │   │   ├── friend.service.js
-│   │   │   ├── notification.service.js
-│   │   │   ├── notification.settings.service.js
-│   │   │   ├── personalization.service.js
-│   │   │   ├── post.service.js
-│   │   │   ├── privacy.service.js
-│   │   │   ├── public.service.js
-│   │   │   ├── report.service.js
-│   │   │   ├── settings.service.js
-│   │   │   ├── space.service.js
-│   │   │   ├── stats.service.js
-│   │   │   ├── sticker.service.js
-│   │   │   ├── support.service.js
-│   │   │   └── user.service.js
+│   │   │   ├── activity.service.ts
+│   │   │   ├── admin.service.ts
+│   │   │   ├── alias.service.ts
+│   │   │   ├── appeal.service.ts
+│   │   │   ├── auth.service.ts
+│   │   │   ├── chat.service.ts
+│   │   │   ├── comment.service.ts
+│   │   │   ├── entity.service.ts
+│   │   │   ├── feed.service.ts
+│   │   │   ├── friend.service.ts
+│   │   │   ├── notification.service.ts
+│   │   │   ├── notification.settings.service.ts
+│   │   │   ├── personalization.service.ts
+│   │   │   ├── post.service.ts
+│   │   │   ├── privacy.service.ts
+│   │   │   ├── public.service.ts
+│   │   │   ├── report.service.ts
+│   │   │   ├── settings.service.ts
+│   │   │   ├── space.service.ts
+│   │   │   ├── stats.service.ts
+│   │   │   ├── sticker.service.ts
+│   │   │   ├── support.service.ts
+│   │   │   └── user.service.ts
 │   │   ├── styles
 │   │   │   ├── comments.css
 │   │   │   └── global.css
+│   │   ├── test
+│   │   │   └── setup.ts
 │   │   ├── themes
 │   │   │   ├── classic.css
 │   │   │   └── xp.css
-│   │   └── utils
-│   │       ├── audioManager.js
-│   │       ├── avatar.js
-│   │       ├── confetti.js
-│   │       ├── debug.js
-│   │       ├── editorHelpers.js
-│   │       ├── fileTypes.js
-│   │       ├── randomRGB.js
-│   │       ├── react-scan-init.js
-│   │       ├── toRichText.js
-│   │       ├── upload.js
-│   │       └── userAgent.jsx
-│   └── vite.config.js
+│   │   ├── types
+│   │   │   ├── activity.ts
+│   │   │   ├── api.ts
+│   │   │   ├── chat.ts
+│   │   │   ├── media.ts
+│   │   │   ├── notification.ts
+│   │   │   ├── post-components.d.ts
+│   │   │   ├── settings-components.d.ts
+│   │   │   ├── space.ts
+│   │   │   ├── tiptap.ts
+│   │   │   └── user.ts
+│   │   ├── utils
+│   │   │   ├── audioManager.ts
+│   │   │   ├── avatar.ts
+│   │   │   ├── color.ts
+│   │   │   ├── confetti.ts
+│   │   │   ├── debug.ts
+│   │   │   ├── editorHelpers.test.ts
+│   │   │   ├── editorHelpers.ts
+│   │   │   ├── fileTypes.test.ts
+│   │   │   ├── fileTypes.ts
+│   │   │   ├── react-scan-init.ts
+│   │   │   ├── tiptapContent.ts
+│   │   │   ├── toRichText.ts
+│   │   │   ├── upload.ts
+│   │   │   └── userAgent.ts
+│   │   └── vite-env.d.ts
+│   ├── tsconfig.json
+│   ├── vite.config.js
+│   └── vitest.config.ts
 └── tetrone-websockets
     ├── Dockerfile
+    ├── firebase-service-account.json
     ├── logs
     │   └── logs.log
     ├── package.json
@@ -1030,7 +1105,8 @@
     │   ├── redis
     │   │   └── subscriber.ts
     │   ├── services
-    │   │   └── metrics.service.ts
+    │   │   ├── metrics.service.ts
+    │   │   └── push.service.ts
     │   ├── sockets
     │   │   ├── chat.handler.ts
     │   │   ├── handlers.ts
@@ -1041,4 +1117,4 @@
     │       └── logger.ts
     └── tsconfig.json
 
-147 directories, 895 files
+162 directories, 956 files

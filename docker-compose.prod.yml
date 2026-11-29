@@ -92,6 +92,8 @@ services:
       - PORT=${WS_PORT:-3000}
     ports:
       - "82:${WS_PORT:-3000}"
+    volumes:
+      - ./tetrone-websockets/firebase-service-account.json:/usr/src/app/firebase-service-account.json:ro
     depends_on:
       redis:
         condition: service_healthy
