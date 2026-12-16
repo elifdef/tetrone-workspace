@@ -5,22 +5,33 @@ export DOCKER_BUILDKIT=1
 export COMPOSE_DOCKER_CLI_BUILD=1
 
 MODE=""
+ACTION="deploy" # deploy | reboot
 FORCE=false
+FORCE_BUILD=false
+TARGET_SERVICES=()
 
 print_usage() {
-    echo "Usage: $0 <mode> [options]"
+    echo "Usage: $0 <mode> [services...] [options]"
     echo ""
     echo "Required mode (choose one):"
-    echo "  prod          Deploy in production mode (docker-compose.prod.yml)"
-    echo "  dev           Deploy in development mode (docker-compose.dev.yml)"
+    echo "  prod              Deploy in production mode (docker-compose.prod.yml)"
+    echo "  dev               Deploy in development mode (docker-compose.dev.yml)"
+    echo ""
+    echo "Optional services (for targeted build/restart):"
+    echo "  backend, frontend, socket, queue, schedule"
     echo ""
     echo "Optional flags:"
-    echo "  --force, -f   Full reset: wipe all Docker volumes (DB, Redis, Storage) and run migrate:fresh"
-    echo "  --help, -h    Show this help message"
+    echo "  --reboot, -r      Fast reboot without rebuilding Docker images (refreshes Laravel cache & restarts containers)"
+    echo "  --build, -b       Force image build in dev mode"
+    echo "  --force, -f       Full reset: wipe all Docker volumes (DB, Redis, Storage) and run migrate:fresh"
+    echo "  --help, -h        Show this help message"
     echo ""
     echo "Examples:"
-    echo "  $0 dev"
-    echo "  $0 prod --force"
+    echo "  $0 prod --reboot            # Fast prod restart without Docker build"
+    echo "  $0 prod backend             # Rebuild & restart only backend/queue/schedule in prod"
+    echo "  $0 prod                     # Incremental prod build + auto-prune Docker cache"
+    echo "  $0 dev                      # Fast dev restart (code is mounted via volumes)"
+    echo "  $0 dev --build              # Rebuild dev images (e.g. after Dockerfile/package changes)"
 }
 
 if [ $# -eq 0 ]; then
@@ -35,11 +46,15 @@ for arg in "$@"; do
         prod|dev)
             if [ -n "$MODE" ] && [ "$MODE" != "$arg" ]; then
                 echo "Error: cannot specify both 'prod' and 'dev' modes."
-                echo ""
-                print_usage
                 exit 1
             fi
             MODE="$arg"
+            ;;
+        --reboot|-r)
+            ACTION="reboot"
+            ;;
+        --build|-b)
+            FORCE_BUILD=true
             ;;
         --force|-f)
             FORCE=true
@@ -47,6 +62,9 @@ for arg in "$@"; do
         --help|-h)
             print_usage
             exit 0
+            ;;
+        backend|frontend|socket|queue|schedule|db|redis|elasticsearch|mailpit)
+            TARGET_SERVICES+=("$arg")
             ;;
         *)
             echo "Error: unknown argument '$arg'."
@@ -76,19 +94,17 @@ ensure_app_key() {
         fi
     fi
 
-    # Remove existing APP_KEY when --force is passed
     if [ "$FORCE" = true ]; then
         echo "Force wipe: generating brand new APP_KEY..."
         sed -i '/^APP_KEY=/d' "$env_file"
     fi
 
-    # Generate a new key if APP_KEY is missing or empty
     if ! grep -qE '^APP_KEY=.+' "$env_file" 2>/dev/null; then
         echo "APP_KEY is missing or empty. Generating secure 256-bit key..."
         local new_key="base64:$(openssl rand -base64 32)"
 
         if grep -q '^APP_KEY=' "$env_file" 2>/dev/null; then
-            sed -i "s|^APP_KEY=.*|APP_KEY=${new_key}\vert{}" "$env_file"
+            sed -i "s|^APP_KEY=.*|APP_KEY=${new_key}|" "$env_file"
         else
             echo "APP_KEY=${new_key}" >> "$env_file"
         fi
@@ -116,7 +132,6 @@ if [ "$FORCE" = true ]; then
     esac
 fi
 
-# Generate APP_KEY before starting containers so Docker Compose picks it up
 ensure_app_key
 
 setup_storage_links() {
@@ -155,22 +170,48 @@ setup_storage_links() {
     fi
 }
 
+cleanup_docker_cache() {
+    echo "Cleaning up dangling Docker images and excess BuildKit cache (keeping max 2GB)..."
+    docker image prune -f >/dev/null 2>&1 || true
+    docker builder prune -f --keep-storage=2GB >/dev/null 2>&1 || true
+}
+
 # ================= PRODUCTION =================
 if [ "$MODE" = "prod" ]; then
-    echo "RUNNING IN PRODUCTION MODE"
     COMPOSE_FILE="docker-compose.prod.yml"
 
-    if [ "$FORCE" = true ]; then
-        echo "Destroying production containers and wiping volumes..."
-        docker compose -f "$COMPOSE_FILE" down -v --remove-orphans
-        docker compose -f "$COMPOSE_FILE" build --no-cache --parallel
+    if [ "$ACTION" = "reboot" ] && [ "$FORCE" = false ]; then
+        echo "REBOOTING PRODUCTION CONTAINERS (NO BUILD)..."
+        if [ ${#TARGET_SERVICES[@]} -gt 0 ]; then
+            docker compose -f "$COMPOSE_FILE" up -d --no-build "${TARGET_SERVICES[@]}"
+            docker compose -f "$COMPOSE_FILE" restart "${TARGET_SERVICES[@]}"
+        else
+            docker compose -f "$COMPOSE_FILE" up -d --no-build --remove-orphans
+            docker compose -f "$COMPOSE_FILE" restart backend queue schedule socket frontend
+        fi
     else
-        echo "Building production images in parallel..."
-        docker compose -f "$COMPOSE_FILE" build --parallel
-    fi
+        echo "RUNNING PRODUCTION DEPLOYMENT..."
+        if [ "$FORCE" = true ]; then
+            echo "Destroying production containers and wiping volumes..."
+            docker compose -f "$COMPOSE_FILE" down -v --remove-orphans
+            docker compose -f "$COMPOSE_FILE" build --no-cache --parallel "${TARGET_SERVICES[@]}"
+        else
+            echo "Building production images incrementally (with layer cache)..."
+            docker compose -f "$COMPOSE_FILE" build --parallel "${TARGET_SERVICES[@]}"
+        fi
 
-    echo "Starting production containers..."
-    docker compose -f "$COMPOSE_FILE" up -d --remove-orphans
+        echo "Starting production containers..."
+        if [ ${#TARGET_SERVICES[@]} -gt 0 ]; then
+            # queue and schedule share tetrone-backend:prod image
+            if [[ " ${TARGET_SERVICES[*]} " =~ " backend " ]]; then
+                docker compose -f "$COMPOSE_FILE" up -d --no-build "${TARGET_SERVICES[@]}" queue schedule
+            else
+                docker compose -f "$COMPOSE_FILE" up -d --no-build "${TARGET_SERVICES[@]}"
+            fi
+        else
+            docker compose -f "$COMPOSE_FILE" up -d --no-build --remove-orphans
+        fi
+    fi
 
     echo "Waiting for backend container to become ready..."
     until docker exec tetrone_backend php -v >/dev/null 2>&1; do
@@ -185,41 +226,40 @@ if [ "$MODE" = "prod" ]; then
         MIGRATE_CMD="migrate --force"
     fi
 
-    echo "Running migrations and caching in single batch..."
+    echo "Running migrations and refreshing Laravel production cache..."
     docker exec tetrone_backend sh -c "
         php artisan ${MIGRATE_CMD} && \
         php artisan optimize:clear && \
         php artisan optimize
     "
-    docker exec tetrone_queue php artisan queue:restart
+    docker exec tetrone_queue php artisan queue:restart >/dev/null 2>&1 || true
 
-    echo "Cleaning up unused Docker images..."
-    docker image prune -f >/dev/null 2>&1 || true
+    if [ "$ACTION" != "reboot" ]; then
+        cleanup_docker_cache
+    fi
 
-    echo "Production deployment completed successfully!"
+    echo "Production ${ACTION} completed successfully!"
 
 # ================= DEVELOPMENT =================
 elif [ "$MODE" = "dev" ]; then
-    echo "RUNNING IN DEVELOPMENT MODE"
+    echo "RUNNING IN DEVELOPMENT MODE ($ACTION)..."
     if [ -f "docker-compose.dev.yml" ]; then
         COMPOSE_FILE="docker-compose.dev.yml"
     else
         COMPOSE_FILE="docker-compose.yml"
     fi
 
-    # Clear stale host bootstrap cache files
     rm -f tetrone-backend/bootstrap/cache/*.php 2>/dev/null || true
 
     if [ "$FORCE" = true ]; then
         echo "Destroying development containers and wiping volumes..."
         docker compose -f "$COMPOSE_FILE" down -v --remove-orphans
         docker compose -f "$COMPOSE_FILE" build --no-cache --parallel
-    else
-        echo "Stopping development containers..."
-        docker compose -f "$COMPOSE_FILE" down --remove-orphans
+    elif [ "$FORCE_BUILD" = true ]; then
+        echo "Building development images..."
+        docker compose -f "$COMPOSE_FILE" build --parallel "${TARGET_SERVICES[@]}"
     fi
 
-    # Install Composer dependencies on host if vendor is missing
     if [ ! -f "tetrone-backend/vendor/autoload.php" ]; then
         echo "Vendor not found. Installing Composer dependencies for dev..."
         rm -rf tetrone-backend/public/storage
@@ -231,8 +271,16 @@ elif [ "$MODE" = "dev" ]; then
         "
     fi
 
-    echo "Starting development containers..."
-    docker compose -f "$COMPOSE_FILE" up -d --build --renew-anon-volumes --remove-orphans
+    echo "Starting/restarting development containers (without rebuilding)..."
+    if [ ${#TARGET_SERVICES[@]} -gt 0 ]; then
+        docker compose -f "$COMPOSE_FILE" up -d --no-build "${TARGET_SERVICES[@]}"
+        docker compose -f "$COMPOSE_FILE" restart "${TARGET_SERVICES[@]}"
+    else
+        docker compose -f "$COMPOSE_FILE" up -d --no-build --remove-orphans
+        if [ "$ACTION" = "reboot" ]; then
+            docker compose -f "$COMPOSE_FILE" restart backend queue schedule socket frontend
+        fi
+    fi
 
     echo "Waiting for backend container to become ready..."
     until docker exec tetrone_backend php -v >/dev/null 2>&1; do
@@ -241,19 +289,22 @@ elif [ "$MODE" = "dev" ]; then
 
     setup_storage_links
 
-    echo "Discovering packages and clearing dev caches..."
+    echo "Discovering packages and clearing dev caches (caching disabled in dev)..."
     docker exec tetrone_backend sh -c "
         php artisan package:discover --ansi && \
         php artisan optimize:clear
     "
+    docker exec tetrone_queue php artisan queue:restart >/dev/null 2>&1 || true
 
     echo "Running database setup..."
     if [ "$FORCE" = true ]; then
-        echo "Running migrate:fresh for clean development database..."
         docker exec tetrone_backend php artisan migrate:fresh
     else
-        echo "Running standard migrations..."
         docker exec tetrone_backend php artisan migrate
+    fi
+
+    if [ "$FORCE" = true ] || [ "$FORCE_BUILD" = true ]; then
+        cleanup_docker_cache
     fi
 
     echo "Development environment is ready! Caching is disabled."
