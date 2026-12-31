@@ -4,6 +4,7 @@
 ├── deploy.sh
 ├── docker-compose.dev.yml
 ├── docker-compose.prod.yml
+├── phpunit_fixes_dump.txt
 ├── setup.sh
 ├── structure.txt
 ├── sync.sh
@@ -36,6 +37,7 @@
 │   │   │       ├── ClearAllSessionsCommand.php
 │   │   │       ├── PublishScheduledPosts.php
 │   │   │       ├── PurgeDeletedAccountsAndExports.php
+│   │   │       ├── ReencryptChatMessagesV2.php
 │   │   │       ├── ResetFeedPreferencesCommand.php
 │   │   │       ├── ResetUserPasswordCommand.php
 │   │   │       ├── SetUserRoleCommand.php
@@ -62,13 +64,55 @@
 │   │   │   │   ├── SessionData.php
 │   │   │   │   └── VerifyResetCodeData.php
 │   │   │   ├── Chat
+│   │   │   │   ├── AssignMemberCustomRoleData.php
+│   │   │   │   ├── AssignMemberRolesData.php
+│   │   │   │   ├── AuditLogListFilterData.php
+│   │   │   │   ├── BanMemberData.php
+│   │   │   │   ├── BulkDeleteMessagesData.php
+│   │   │   │   ├── BulkImportantMessagesData.php
+│   │   │   │   ├── ChatAuditLogData.php
+│   │   │   │   ├── ChatCustomRoleData.php
 │   │   │   │   ├── ChatData.php
+│   │   │   │   ├── ChatHeaderData.php
+│   │   │   │   ├── ChatInviteData.php
 │   │   │   │   ├── ChatParticipantData.php
+│   │   │   │   ├── ChatPermissionsData.php
+│   │   │   │   ├── ChatPublicPreviewData.php
+│   │   │   │   ├── ChatReadResultData.php
+│   │   │   │   ├── ChatShareData.php
+│   │   │   │   ├── ChatUserSummaryData.php
+│   │   │   │   ├── CompactMessageData.php
+│   │   │   │   ├── CreateChatInviteData.php
+│   │   │   │   ├── CreateGroupData.php
+│   │   │   │   ├── DeleteChatData.php
+│   │   │   │   ├── DeleteMessageData.php
 │   │   │   │   ├── ForwardedMessageData.php
 │   │   │   │   ├── ForwardMessagesData.php
+│   │   │   │   ├── GroupMemberUsernameData.php
+│   │   │   │   ├── InitChatData.php
+│   │   │   │   ├── MarkChatReadData.php
 │   │   │   │   ├── MessageData.php
+│   │   │   │   ├── MessageListFilterData.php
 │   │   │   │   ├── MessageReplyData.php
-│   │   │   │   └── SharedEntityData.php
+│   │   │   │   ├── MuteChatData.php
+│   │   │   │   ├── ReportMessageData.php
+│   │   │   │   ├── RestrictMemberData.php
+│   │   │   │   ├── RevokeOtherChatInvitesData.php
+│   │   │   │   ├── SaveChatCustomRoleData.php
+│   │   │   │   ├── SendMessageData.php
+│   │   │   │   ├── SharedEntityData.php
+│   │   │   │   ├── TogglePinChatData.php
+│   │   │   │   ├── UpdateChatAccessModeData.php
+│   │   │   │   ├── UpdateCustomTitleData.php
+│   │   │   │   ├── UpdateGroupAccessModeData.php
+│   │   │   │   ├── UpdateGroupAvatarData.php
+│   │   │   │   ├── UpdateGroupData.php
+│   │   │   │   ├── UpdateGroupLockData.php
+│   │   │   │   ├── UpdateGroupPermissionsData.php
+│   │   │   │   ├── UpdateMemberCustomTitleData.php
+│   │   │   │   ├── UpdateMemberRoleData.php
+│   │   │   │   ├── UpdateMessageData.php
+│   │   │   │   └── UpdateSlowModeData.php
 │   │   │   ├── Comment
 │   │   │   │   ├── CommentCreateData.php
 │   │   │   │   ├── CommentData.php
@@ -137,9 +181,12 @@
 │   │   │   ├── AdminAction.php
 │   │   │   ├── AdminEntityType.php
 │   │   │   ├── AppealStatus.php
-│   │   │   ├── ChatRole.php
-│   │   │   ├── ChatType.php
-│   │   │   ├── EncryptionMode.php
+│   │   │   ├── Chat
+│   │   │   │   ├── ChatAccessMode.php
+│   │   │   │   ├── ChatAuditAction.php
+│   │   │   │   ├── ChatRole.php
+│   │   │   │   ├── ChatType.php
+│   │   │   │   └── EncryptionMode.php
 │   │   │   ├── FriendshipStatus.php
 │   │   │   ├── InviteType.php
 │   │   │   ├── PrivacyContext.php
@@ -172,7 +219,13 @@
 │   │   │   │           ├── AliasController.php
 │   │   │   │           ├── AppealController.php
 │   │   │   │           ├── AuthController.php
-│   │   │   │           ├── ChatController.php
+│   │   │   │           ├── Chat
+│   │   │   │           │   ├── ChatAuditLogController.php
+│   │   │   │           │   ├── ChatInviteController.php
+│   │   │   │           │   ├── ChatMessageController.php
+│   │   │   │           │   ├── ChatPreviewController.php
+│   │   │   │           │   ├── ConversationController.php
+│   │   │   │           │   └── DirectChatController.php
 │   │   │   │           ├── CommentController.php
 │   │   │   │           ├── Controller.php
 │   │   │   │           ├── CustomStickerController.php
@@ -221,6 +274,8 @@
 │   │   ├── Models
 │   │   │   ├── AdminLog.php
 │   │   │   ├── Attachment.php
+│   │   │   ├── ChatAuditLog.php
+│   │   │   ├── ChatCustomRole.php
 │   │   │   ├── ChatParticipant.php
 │   │   │   ├── Chat.php
 │   │   │   ├── Comment.php
@@ -362,7 +417,9 @@
 │   │   │   ├── AppealService.php
 │   │   │   ├── AttachmentService.php
 │   │   │   ├── AuthService.php
+│   │   │   ├── ChatAuditLogService.php
 │   │   │   ├── ChatEncryptionService.php
+│   │   │   ├── ChatInviteService.php
 │   │   │   ├── ChatRealtimeService.php
 │   │   │   ├── ChatService.php
 │   │   │   ├── CommentService.php
@@ -396,6 +453,8 @@
 │   │   │   ├── SupportService.php
 │   │   │   ├── UserNotificationService.php
 │   │   │   └── UserService.php
+│   │   ├── Support
+│   │   │   └── HlsFileMatcher.php
 │   │   ├── TipTap
 │   │   │   └── TipTapPresets.php
 │   │   ├── Traits
@@ -403,7 +462,8 @@
 │   │   │   ├── HasAttachments.php
 │   │   │   ├── HasInvites.php
 │   │   │   ├── HasLikes.php
-│   │   │   └── HasReactions.php
+│   │   │   ├── HasReactions.php
+│   │   │   └── Shareable.php
 │   │   └── ValueObjects
 │   │       ├── PostContent.php
 │   │       └── TipTapContent.php
@@ -414,6 +474,8 @@
 │   │   │   ├── packages.php
 │   │   │   └── services.php
 │   │   └── providers.php
+│   ├── callgraph.html
+│   ├── callgraph.json
 │   ├── codeStyle.xml
 │   ├── composer.json
 │   ├── composer.lock
@@ -465,7 +527,8 @@
 │   │   │   ├── 2026_03_06_164406_create_reports_table.php
 │   │   │   ├── 2026_03_07_000001_create_chats_table.php
 │   │   │   ├── 2026_03_07_000002_create_messages_table.php
-│   │   │   ├── 2026_03_07_000003_create_chat_participants_table.php
+│   │   │   ├── 2026_03_07_000003_create_chat_roles_and_audit_tables.php
+│   │   │   ├── 2026_03_07_000004_create_chat_participants_table.php
 │   │   │   ├── 2026_03_13_063240_create_poll_votes_table.php
 │   │   │   ├── 2026_03_14_130056_create_user_activities_table.php
 │   │   │   ├── 2026_03_16_162138_create_notification_overrides_table.php
@@ -494,11 +557,10 @@
 │   │   │   ├── 2026_12_04_000001_create_post_views_table.php
 │   │   │   ├── 2026_12_05_000001_add_engagement_counters_to_posts_table.php
 │   │   │   ├── 2026_12_07_000001_add_description_to_sticker_packs_table.php
-│   │   │   └── 2026_12_13_000001_add_animation_fields_to_custom_stickers_table.php
-│   │   ├── patches
-│   │   │   ├── migrate_attachments_to_polymorphic.php
-│   │   │   ├── migrate_polymorphic_types.php
-│   │   │   └── replace_space_invites_with_invites.php
+│   │   │   ├── 2026_12_13_000001_add_animation_fields_to_custom_stickers_table.php
+│   │   │   ├── 2026_12_17_000001_add_ticket_fields_to_reports_table.php
+│   │   │   ├── 2026_12_20_000001_add_shareable_to_posts_table.php
+│   │   │   └── 2026_12_30_174554_add_chat_list_performance_indexes.php
 │   │   └── seeders
 │   │       ├── DatabaseSeeder.php
 │   │       └── UserSeeder.php
@@ -537,27 +599,39 @@
 │       │   ├── AdminPanelApiTest.php
 │       │   ├── AliasesTest.php
 │       │   ├── AliasParsingAndResolutionTest.php
+│       │   ├── AllNotificationsPayloadTest.php
 │       │   ├── AppealApiTest.php
 │       │   ├── AuthApiTest.php
 │       │   ├── ChatApiTest.php
+│       │   ├── ChatAuditPendingBugsTest.php
+│       │   ├── ChatAuditRegressionTest.php
+│       │   ├── ChatGroupDeletionApiTest.php
+│       │   ├── ChatInviteApiTest.php
+│       │   ├── ChatSharingTest.php
 │       │   ├── CheckIfBannedTest.php
 │       │   ├── CommentApiTest.php
+│       │   ├── CompactChatMessagesTest.php
+│       │   ├── ContentLimitsAndAccuracyApiTest.php
 │       │   ├── DeletedUserApiTest.php
 │       │   ├── FeedAlgorithmTest.php
 │       │   ├── FileUploadsAuditTest.php
 │       │   ├── FriendshipApiTest.php
 │       │   ├── GlobalIdentifierFeatureTest.php
 │       │   ├── InteractionApiTest.php
+│       │   ├── ModerationAndSystemNotificationsTest.php
 │       │   ├── NotificationTest.php
 │       │   ├── PatternAuthSecurityTest.php
 │       │   ├── PersonalizationApiTest.php
 │       │   ├── PostApiTest.php
 │       │   ├── PostReactionConfigTest.php
 │       │   ├── PrivacyApiTest.php
+│       │   ├── RealtimeEventsAndBroadcastingTest.php
 │       │   ├── ReportApiTest.php
 │       │   ├── RolePermissionsApiTest.php
+│       │   ├── SecurityAuditRegressionTest.php
 │       │   ├── SettingsPartialAndBirthdayTest.php
 │       │   ├── ShadowBanTest.php
+│       │   ├── SharingSecurityAuditTest.php
 │       │   ├── SpaceApiTest.php
 │       │   ├── SpaceInviteApiTest.php
 │       │   ├── SpaceMemberApiTest.php
@@ -565,17 +639,25 @@
 │       │   ├── StickersApiTest.php
 │       │   ├── SupportApiTest.php
 │       │   ├── ToggleReactionTest.php
-│       │   └── UserApiTest.php
+│       │   ├── UserApiTest.php
+│       │   └── WallSharingTest.php
 │       ├── TestCase.php
 │       └── Unit
 │           ├── AttachmentSystemTest.php
+│           ├── ChatAuditEncryptionRegressionTest.php
 │           ├── ChatEncryptionTest.php
+│           ├── ChatTitleAndRoleTipTapTest.php
 │           ├── ElasticFeedRuleEngineTest.php
 │           ├── ExportAndDestroyUserJobTest.php
 │           ├── FeedDiversifierTest.php
 │           ├── InviteServiceTest.php
 │           ├── PostViewServiceTest.php
-│           └── TipTapContentTest.php
+│           ├── SecurityAuditUnitTest.php
+│           ├── TipTapContentAdditionalTest.php
+│           ├── TipTapContentPerformanceTest.php
+│           ├── TipTapContentSchemaContractTest.php
+│           ├── TipTapContentTest.php
+│           └── TipTapLimitsAndContentAccuracyTest.php
 ├── tetrone-frontend
 │   ├── Dockerfile
 │   ├── eslint.config.js
@@ -587,6 +669,7 @@
 │   ├── public
 │   │   ├── blocked.jpg
 │   │   ├── cookie.webp
+│   │   ├── default-group.jpeg
 │   │   ├── default-space.jpeg
 │   │   ├── default-user.jpg
 │   │   ├── deleted.jpg
@@ -673,29 +756,9 @@
 │   │   │   │       ├── commentTree.js
 │   │   │   │       └── useComments.js
 │   │   │   ├── common
-│   │   │   │   ├── ChatScrollContainer.jsx
 │   │   │   │   ├── ClassicToastBox.tsx
 │   │   │   │   ├── CookieBanner.jsx
 │   │   │   │   ├── InfiniteScrollList.tsx
-│   │   │   │   ├── MediaEditor
-│   │   │   │   │   ├── constants.js
-│   │   │   │   │   ├── EditorUI.jsx
-│   │   │   │   │   ├── hooks
-│   │   │   │   │   │   ├── core
-│   │   │   │   │   │   │   ├── useCanvasActions.js
-│   │   │   │   │   │   │   ├── useCanvasInit.js
-│   │   │   │   │   │   │   ├── useHistory.js
-│   │   │   │   │   │   │   └── useLayers.js
-│   │   │   │   │   │   ├── useCensorEffect.js
-│   │   │   │   │   │   ├── useCollage.jsx
-│   │   │   │   │   │   ├── useEditorCore.js
-│   │   │   │   │   │   ├── useFilters.jsx
-│   │   │   │   │   │   ├── useMemeGenerator.jsx
-│   │   │   │   │   │   ├── useRichText.jsx
-│   │   │   │   │   │   ├── useShapes.jsx
-│   │   │   │   │   │   └── useTransform.jsx
-│   │   │   │   │   └── useMediaEditor.js
-│   │   │   │   ├── MediaEditorModal.jsx
 │   │   │   │   ├── Notification.tsx
 │   │   │   │   ├── Notify.tsx
 │   │   │   │   ├── RichText.test.tsx
@@ -706,6 +769,7 @@
 │   │   │   │   ├── PostAttachmentsDebugList.jsx
 │   │   │   │   └── PostFeedDebugBar.tsx
 │   │   │   ├── editor
+│   │   │   │   ├── canvasFontSize.ts
 │   │   │   │   ├── Composer.tsx
 │   │   │   │   ├── extensions
 │   │   │   │   │   ├── CustomStickerNode.ts
@@ -749,8 +813,50 @@
 │   │   │   │   ├── LeftSidebar.jsx
 │   │   │   │   ├── MainLayout.jsx
 │   │   │   │   └── RightSidebar.jsx
+│   │   │   ├── mediaeditor
+│   │   │   │   ├── constants.ts
+│   │   │   │   ├── EditorUI.tsx
+│   │   │   │   ├── fabric-setup.ts
+│   │   │   │   ├── hooks
+│   │   │   │   │   ├── core
+│   │   │   │   │   │   ├── canvasExport.ts
+│   │   │   │   │   │   ├── folderVisibility.ts
+│   │   │   │   │   │   ├── historyUtils.ts
+│   │   │   │   │   │   ├── useCanvasActions.ts
+│   │   │   │   │   │   ├── useCanvasInit.ts
+│   │   │   │   │   │   ├── useHistory.ts
+│   │   │   │   │   │   └── useLayers.ts
+│   │   │   │   │   ├── useCanvasInit.ts
+│   │   │   │   │   ├── useCensorEffect.ts
+│   │   │   │   │   ├── useCollage.tsx
+│   │   │   │   │   ├── useEditorCore.ts
+│   │   │   │   │   ├── useFilters.tsx
+│   │   │   │   │   ├── useHistory.ts
+│   │   │   │   │   ├── useLayers.ts
+│   │   │   │   │   ├── useMediaEditor.ts
+│   │   │   │   │   ├── useMemeGenerator.tsx
+│   │   │   │   │   ├── useRichText.tsx
+│   │   │   │   │   ├── useShapes.tsx
+│   │   │   │   │   ├── useStickerOverlay.tsx
+│   │   │   │   │   └── useTransform.tsx
+│   │   │   │   ├── media-editor.css
+│   │   │   │   ├── MediaEditorModal.tsx
+│   │   │   │   ├── __tests_
+│   │   │   │   │   ├── canvasFontSize.test.ts
+│   │   │   │   │   ├── editorUtils.test.ts
+│   │   │   │   │   ├── folderVisibility.test.ts
+│   │   │   │   │   ├── historyUtils.test.ts
+│   │   │   │   │   ├── mediaStorageUrl.test.ts
+│   │   │   │   │   └── mobilePanel.test.ts
+│   │   │   │   ├── types
+│   │   │   │   │   ├── editor.types.ts
+│   │   │   │   │   └── fabric.d.ts
+│   │   │   │   └── utils
+│   │   │   │       ├── editorUtils.ts
+│   │   │   │       └── mobilePanel.ts
 │   │   │   ├── modals
 │   │   │   │   ├── ConfirmModal.tsx
+│   │   │   │   ├── DoubleConfirmModal.tsx
 │   │   │   │   ├── FeedSettingsModal.jsx
 │   │   │   │   ├── MediaDebugModal.jsx
 │   │   │   │   ├── MediaUploadSetupModal.jsx
@@ -801,7 +907,7 @@
 │   │   │       ├── FileTypeIcon.jsx
 │   │   │       ├── Icons.jsx
 │   │   │       ├── ImageDropzone.tsx
-│   │   │       ├── ImagePreviewModal.jsx
+│   │   │       ├── ImagePreviewModal.tsx
 │   │   │       ├── InfoBox.tsx
 │   │   │       ├── Input.tsx
 │   │   │       ├── MediaAttachmentDebugBar.jsx
@@ -896,6 +1002,7 @@
 │   │   │   │   │   ├── ChatInfoModal.tsx
 │   │   │   │   │   ├── ChatLayout.tsx
 │   │   │   │   │   ├── ChatModals.tsx
+│   │   │   │   │   ├── ChatScrollContainer.tsx
 │   │   │   │   │   ├── ChatTabs.tsx
 │   │   │   │   │   ├── ChatWindow.tsx
 │   │   │   │   │   ├── common
@@ -926,14 +1033,19 @@
 │   │   │   │   │   ├── MessageStatusTicks.tsx
 │   │   │   │   │   ├── modals
 │   │   │   │   │   │   ├── CreateChatModal.tsx
+│   │   │   │   │   │   ├── GroupAuditLogsTab.tsx
+│   │   │   │   │   │   ├── GroupRolesTab.tsx
+│   │   │   │   │   │   ├── GroupSettingsModal.tsx
 │   │   │   │   │   │   ├── info
 │   │   │   │   │   │   │   ├── ChatMediaGrid.tsx
+│   │   │   │   │   │   │   ├── ChatSharedEntitiesTab.tsx
 │   │   │   │   │   │   │   ├── ChatSharedList.tsx
 │   │   │   │   │   │   │   ├── GroupInfoSection.tsx
-│   │   │   │   │   │   │   └── PrivateChatInfoSection.tsx
+│   │   │   │   │   │   │   ├── PrivateChatInfoSection.tsx
+│   │   │   │   │   │   │   └── VideoPreviewModal.tsx
 │   │   │   │   │   │   ├── JumpToDateModal.tsx
-│   │   │   │   │   │   ├── ReportMessageModal.tsx
-│   │   │   │   │   │   └── ShareToChatModal.tsx
+│   │   │   │   │   │   ├── MemberCandidatePicker.tsx
+│   │   │   │   │   │   └── ReportMessageModal.tsx
 │   │   │   │   │   ├── sidebar
 │   │   │   │   │   │   ├── ConversationContextMenu.tsx
 │   │   │   │   │   │   └── ConversationItem.tsx
@@ -941,15 +1053,25 @@
 │   │   │   │   │   │   ├── chatBadges.ts
 │   │   │   │   │   │   ├── chatHelpers.ts
 │   │   │   │   │   │   ├── chatMediaExtractor.ts
+│   │   │   │   │   │   ├── chatStyleUtils.ts
 │   │   │   │   │   │   ├── messageGrouper.ts
-│   │   │   │   │   │   └── messageParser.ts
+│   │   │   │   │   │   ├── messageParser.ts
+│   │   │   │   │   │   └── usernameColor.ts
 │   │   │   │   │   └── window
 │   │   │   │   │       ├── ChatSearchBar.tsx
 │   │   │   │   │       ├── ChatWindowHeader.tsx
 │   │   │   │   │       └── PinnedMessageBanner.tsx
 │   │   │   │   └── __tests__
 │   │   │   │       ├── ChatHooksAndUtils.test.ts
-│   │   │   │       └── GroupInfoSection.test.tsx
+│   │   │   │       ├── ChatInfoModal.test.tsx
+│   │   │   │       ├── chatMediaExtractor.test.ts
+│   │   │   │       ├── ChatMessageSearch.test.tsx
+│   │   │   │       ├── Chat.test.tsx
+│   │   │   │       ├── ChatWindowHeader.test.tsx
+│   │   │   │       ├── GroupInfoSection.test.tsx
+│   │   │   │       ├── GroupSettingsModal.test.tsx
+│   │   │   │       ├── MessageItem.test.tsx
+│   │   │   │       └── PinnedMessageBanner.test.tsx
 │   │   │   ├── post
 │   │   │   │   ├── components
 │   │   │   │   │   ├── AttachBar.tsx
@@ -967,13 +1089,11 @@
 │   │   │   │   │   │   ├── EditPostModal.tsx
 │   │   │   │   │   │   ├── PollCreatorModal.tsx
 │   │   │   │   │   │   ├── PollVotersModal.tsx
-│   │   │   │   │   │   ├── PostReactionsModal.tsx
-│   │   │   │   │   │   └── RepostModal.tsx
+│   │   │   │   │   │   └── PostReactionsModal.tsx
 │   │   │   │   │   ├── PollCreator.tsx
 │   │   │   │   │   ├── PostFooter.tsx
 │   │   │   │   │   ├── PostHeader.tsx
 │   │   │   │   │   ├── PostItem.tsx
-│   │   │   │   │   ├── RepostModal.tsx
 │   │   │   │   │   ├── UserWall.tsx
 │   │   │   │   │   ├── WallHeader.tsx
 │   │   │   │   │   ├── WallPostList.tsx
@@ -1023,6 +1143,29 @@
 │   │   │   │   │   └── SettingsModule.test.tsx
 │   │   │   │   └── types
 │   │   │   │       └── settings.ts
+│   │   │   ├── sharing
+│   │   │   │   ├── components
+│   │   │   │   │   ├── cards
+│   │   │   │   │   │   ├── index.ts
+│   │   │   │   │   │   ├── SharedCardDeleted.tsx
+│   │   │   │   │   │   ├── SharedChatCard.tsx
+│   │   │   │   │   │   ├── SharedCommentCard.tsx
+│   │   │   │   │   │   ├── SharedPostCard.tsx
+│   │   │   │   │   │   ├── SharedSpaceCard.tsx
+│   │   │   │   │   │   ├── SharedStickerPackCard.tsx
+│   │   │   │   │   │   └── SharedUserCard.tsx
+│   │   │   │   │   ├── ShareEntityModal.tsx
+│   │   │   │   │   ├── ShareToChatPanel.tsx
+│   │   │   │   │   ├── ShareToWallPanel.tsx
+│   │   │   │   │   └── ShareTriggerButton.tsx
+│   │   │   │   ├── hooks
+│   │   │   │   │   └── useShareEntity.tsx
+│   │   │   │   ├── __tests__
+│   │   │   │   │   ├── MessageShareableCards.test.tsx
+│   │   │   │   │   ├── ShareEntityModal.test.tsx
+│   │   │   │   │   └── useShareEntity.test.tsx
+│   │   │   │   └── utils
+│   │   │   │       └── sharePermissions.ts
 │   │   │   ├── space
 │   │   │   │   ├── components
 │   │   │   │   │   ├── CreateSpaceModal.tsx
@@ -1172,22 +1315,33 @@
     │   │   └── redis.ts
     │   ├── index.ts
     │   ├── middlewares
-    │   │   └── auth.middleware.ts
+    │   │   ├── auth.middleware.ts
+    │   │   └── __tests__
+    │   │       └── auth.middleware.test.ts
     │   ├── redis
-    │   │   └── subscriber.ts
+    │   │   ├── subscriber.ts
+    │   │   └── __tests__
+    │   │       └── subscriber.test.ts
     │   ├── services
     │   │   ├── activitySync.service.ts
     │   │   ├── metrics.service.ts
-    │   │   └── push.service.ts
+    │   │   ├── push.service.ts
+    │   │   └── __tests__
+    │   │       ├── activitySync.service.test.ts
+    │   │       └── push.service.test.ts
     │   ├── sockets
     │   │   ├── activity.handler.ts
     │   │   ├── chat.handler.ts
     │   │   ├── handlers.ts
-    │   │   └── presence.handler.ts
+    │   │   ├── presence.handler.ts
+    │   │   └── __tests__
+    │   │       ├── chat.handler.test.ts
+    │   │       └── presence.handler.test.ts
     │   ├── types
     │   │   └── socket.types.ts
     │   └── utils
     │       └── logger.ts
-    └── tsconfig.json
+    ├── tsconfig.json
+    └── vitest.config.mts
 
-182 directories, 1009 files
+197 directories, 1148 files
